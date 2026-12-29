@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Torque Drill 3D görüntüleyici</title>
+<style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:16px/1.5 system-ui,-apple-system,Roboto,sans-serif;background:#e9ecef;color:#10131a}
+@media(prefers-color-scheme:dark){body{background:#171b22;color:#eef1f5}}main{width:min(320px,86vw);text-align:center}#b{height:6px;border-radius:3px;background:#8884;overflow:hidden;margin-top:14px}#b i{display:block;height:100%;width:0;background:#c1121f}</style></head>
+<body><main><div id="t" role="status">3D model yükleniyor</div><div id="b"><i></i></div><noscript>Bu sayfa için tarayıcıda JavaScript açık olmalı.</noscript></main>
+<script src="lib.js"></script>
+<script>
+// The model is stored encrypted. The key is the part of the link after #, which browsers do not send to the server.
+(async function(){
+  var t=document.getElementById('t'),bar=document.querySelector('#b i');
+  function stop(m){t.textContent=m;document.getElementById('b').style.display='none'}
+  var h=location.hash.slice(1);
+  if(h.length<22)return stop('Bağlantı eksik. Size gönderilen bağlantının tamamını açın.');
+  try{
+    var raw=Uint8Array.from(atob(h.slice(0,22).replace(/-/g,'+').replace(/_/g,'/')+'=='),function(c){return c.charCodeAt(0)});
+    var d=await new Promise(function(ok,no){var x=new XMLHttpRequest();x.open('GET','model.bin?v=17a9ea7a');x.responseType='arraybuffer';
+      x.onprogress=function(e){if(e.total)bar.style.width=(e.loaded/e.total*100)+'%'};x.onload=function(){x.status==200?ok(x.response):no(Error('net'))};x.onerror=function(){no(Error('net'))};x.send()});
+    var key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']),p;
+    try{p=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(d,0,12)},key,new Uint8Array(d,12))}catch(e){return stop('Bağlantı hatalı. Size gönderilen bağlantının tamamını açın.')}
+    var html=new TextDecoder().decode(THREE.gunzipSync(new Uint8Array(p)));
+    document.open();document.write(html);document.close();
+  }catch(e){stop(e.message=='net'?'Model indirilemedi. İnternet bağlantısını kontrol edip sayfayı yenileyin.':'3D bu tarayıcıda açılamadı. Bağlantıyı güncel Chrome ya da Safari ile açın.')}
+})();
+</script></body></html>
