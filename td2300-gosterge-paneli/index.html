@@ -14,7 +14,7 @@
   if(h.length<22)return stop('Bağlantı eksik. Size gönderilen bağlantının tamamını açın.');
   try{
     var raw=Uint8Array.from(atob(h.slice(0,22).replace(/-/g,'+').replace(/_/g,'/')+'=='),function(c){return c.charCodeAt(0)});
-    var d=await new Promise(function(ok,no){var x=new XMLHttpRequest();x.open('GET','model.bin?v=17a9ea7a');x.responseType='arraybuffer';
+    var d=await new Promise(function(ok,no){var x=new XMLHttpRequest();x.open('GET','model.bin?v=66469e04');x.responseType='arraybuffer';
       x.onprogress=function(e){if(e.total)bar.style.width=(e.loaded/e.total*100)+'%'};x.onload=function(){x.status==200?ok(x.response):no(Error('net'))};x.onerror=function(){no(Error('net'))};x.send()});
     var key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']),p;
     try{p=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(d,0,12)},key,new Uint8Array(d,12))}catch(e){return stop('Bağlantı hatalı. Size gönderilen bağlantının tamamını açın.')}
